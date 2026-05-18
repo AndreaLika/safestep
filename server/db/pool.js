@@ -6,7 +6,7 @@ const pool = new Pool({
   ssl: { rejectUnauthorized: false },   // required by Neon (and most hosted Postgres) in all environments
   max: 10,
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
+  connectionTimeoutMillis: 15_000,   // bumped to handle Neon cold-start wakeups
 });
 
 pool.on('error', (err) => {

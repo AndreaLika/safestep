@@ -27,13 +27,14 @@ router.post('/register', [
   }
 
   const { full_name, email, password, department } = req.body;
-  // Auto-generate employee ID: SS-INITIALS-NNNN
-  const initials = (full_name||'').trim().split(/\s+/).map(w=>w[0]?.toUpperCase()||'').join('').slice(0,3)||'SS';
-  const { rows: cnt } = await pool.query("SELECT COUNT(*) AS c FROM users WHERE role='employee'");
-  const num = String(parseInt(cnt[0].c)+1).padStart(4,'0');
-  const employee_id = 'SS-' + initials + '-' + num;
 
   try {
+    // Auto-generate employee ID: SS-INITIALS-NNNN
+    const initials = (full_name||'').trim().split(/\s+/).map(w=>w[0]?.toUpperCase()||'').join('').slice(0,3)||'SS';
+    const { rows: cnt } = await pool.query("SELECT COUNT(*) AS c FROM users WHERE role='employee'");
+    const num = String(parseInt(cnt[0].c)+1).padStart(4,'0');
+    const employee_id = 'SS-' + initials + '-' + num;
+
     // Check uniqueness
     const dup = await pool.query(
       'SELECT id FROM users WHERE email=$1 OR employee_id=$2',

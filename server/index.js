@@ -15,6 +15,9 @@ const adminRoutes    = require('./routes/admin');
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
+// Trust the platform proxy (Render, Fly, etc.) so secure cookies work
+app.set('trust proxy', 1);
+
 /* ── Body parsing ────────────────────────────────────────────── */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
