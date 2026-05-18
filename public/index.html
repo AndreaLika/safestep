@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SafeStep — Εκπαίδευση Ασφαλείας</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ── JOB PICKER ── */
+    #view-job{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem}
+    .job-head{max-width:780px;text-align:center;margin-bottom:2.5rem}
+    .job-eyebrow{font-family:var(--font-c);font-size:.78rem;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:.75rem}
+    .job-headline{font-family:var(--font-d);font-size:clamp(2rem,6vw,3.5rem);color:var(--text);letter-spacing:2px;line-height:1.05;margin-bottom:1rem}
+    .job-headline span:nth-child(2){background:var(--yellow);color:#111;padding:0 10px}
+    .job-lede{color:var(--dim);font-size:.95rem;max-width:520px;margin:0 auto}
+    .job-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;width:100%;max-width:900px}
+    .job-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.5rem 1.25rem;cursor:pointer;transition:var(--t);text-align:left;position:relative;overflow:hidden}
+    .job-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--yellow);transform:scaleX(0);transition:transform .2s;transform-origin:left}
+    .job-card:hover{border-color:var(--yellow);transform:translateY(-3px);box-shadow:0 0 30px var(--yellow-glow)}
+    .job-card:hover::before{transform:scaleX(1)}
+    .job-card-icon{font-size:2.2rem;margin-bottom:.75rem;display:block}
+    .job-card-name{font-family:var(--font-c);font-size:.95rem;font-weight:700;letter-spacing:1px;color:var(--text);margin-bottom:.4rem}
+    .job-card-desc{font-size:.78rem;color:var(--dim);line-height:1.5;margin-bottom:1rem}
+    .job-card-foot{display:flex;align-items:center;justify-content:space-between}
+    .job-card-modules{font-family:var(--font-c);font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--faint)}
+    .job-card-count{background:var(--yellow);color:#111;font-family:var(--font-d);font-size:1rem;padding:.1rem .5rem;border-radius:2px;min-width:28px;text-align:center}
+    .job-foot{margin-top:2rem;text-align:center}
+    .job-foot-q{font-family:var(--font-c);font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--faint);margin-right:.75rem}
+    /* ── ROLE BANNER ── */
+    .role-banner{display:flex;align-items:center;gap:.75rem;background:rgba(255,215,0,.08);border:1px solid var(--yellow);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:1rem}
+    .role-banner-icon{font-size:1.5rem}
+    .role-banner-lbl{font-family:var(--font-c);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow)}
+    .role-banner-name{font-family:var(--font-d);font-size:1.1rem;color:var(--text);letter-spacing:1px}
+    /* ── BADGES ── */
+    .badge-optional{background:var(--border2,#444);color:var(--dim)}
+    .badge-mandatory{background:var(--yellow);color:#111}
+    /* ── SECTIONS ── */
+    .section-label{font-family:var(--font-c);font-size:.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:1rem;padding-bottom:.5rem;border-top:1px solid var(--border);padding-top:1.5rem}
+    .modules-section{margin-bottom:2rem}
+    /* ── RESULT ACTIONS ── */
+    .result-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+    /* ── LEADERBOARD ── */
+    #view-leaderboard{max-width:800px;margin:0 auto;padding:2rem 1.5rem 5rem}
+    .lb-table{width:100%;border-collapse:collapse;margin-top:1rem}
+    .lb-table th{font-family:var(--font-c);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);padding:.75rem 1rem;text-align:left;border-bottom:2px solid var(--yellow)}
+    .lb-table td{padding:.9rem 1rem;border-bottom:1px solid var(--border);font-size:.9rem;color:var(--text)}
+    .lb-table tr:hover td{background:var(--bg3)}
+    .lb-rank{font-family:var(--font-d);font-size:1.4rem;color:var(--faint)}
+    .lb-rank.gold{color:#FFD700} .lb-rank.silver{color:#C0C0C0} .lb-rank.bronze{color:#CD7F32}
+    .lb-name{font-weight:700;color:var(--text)}
+    .lb-dept{font-size:.8rem;color:var(--dim)}
+    .lb-modules{font-family:var(--font-d);font-size:1.2rem;color:var(--yellow)}
+    .lb-score{font-family:var(--font-c);font-size:.9rem;color:var(--green)}
+    .lb-me td{background:rgba(255,215,0,.06)!important;border-left:3px solid var(--yellow)}
+    /* ── PROFILE ── */
+    #view-profile{max-width:680px;margin:0 auto;padding:2rem 1.5rem 5rem}
+    .profile-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.75rem;margin-bottom:1.5rem}
+    .profile-card-title{font-family:var(--font-c);font-size:.85rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:1.25rem}
+    .certs-list{display:flex;flex-direction:column;gap:.75rem;margin-top:.5rem}
+    .cert-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:.9rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .cert-item-name{font-family:var(--font-c);font-size:.9rem;font-weight:700;color:var(--text)}
+    .cert-item-score{font-family:var(--font-d);font-size:1.2rem;color:var(--green)}
+    .cert-item-date{font-size:.78rem;color:var(--dim)}
+    .cert-item-expiry{font-size:.75rem;padding:.15rem .5rem;border-radius:2px;font-family:var(--font-c);font-weight:700;letter-spacing:.5px}
+    .expiry-valid{background:rgba(0,200,83,.12);color:var(--green)}
+    .expiry-soon{background:rgba(255,152,0,.12);color:var(--orange)}
+    .expiry-expired{background:rgba(255,59,59,.1);color:var(--red)}
+    /* ── MOBILE ── */
+    @media(max-width:480px){
+      .job-grid{grid-template-columns:1fr 1fr}
+      .job-card{padding:1rem .9rem}
+      .job-card-desc{display:none}
+      .header-user{display:none}
+      .lb-table th:nth-child(3),.lb-table td:nth-child(3){display:none}
+    }
+    /* ── PRINT ── */
+    @media print{
+      body *{visibility:hidden}
+      .certificate,.certificate *{visibility:visible}
+      .certificate{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-width:680px;width:95%;page-break-inside:avoid;break-inside:avoid;border:2px solid #c9a800;background:white!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .cert-name{color:#c9a800!important} .cert-org{color:#c9a800!important}
+      .cert-logo-icon{color:#c9a800!important} .cert-corner{border-color:#c9a800!important}
+      .cert-score-num{color:#1a7a40!important}
+    }
+  </style>
+  <!-- PDF generation libs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header id="app-header" class="hidden">
+    <div class="header-inner">
+      <div class="logo" id="logo-home" style="cursor:pointer"><span class="logo-icon">⚠</span>Safe<span class="logo-accent">Step</span></div>
+      <div class="header-right">
+        <div class="header-user-pill" id="header-user-pill">
+          <span class="header-user-icon">👤</span>
+          <span id="header-username" class="header-user"></span>
+        </div>
+        <div class="header-sep"></div>
+        <button id="leaderboard-btn" class="btn-icon-clean" title="Leaderboard">🏆</button>
+        <button id="profile-btn"     class="btn-icon-clean" title="Προφίλ">⚙</button>
+        <a href="/admin" id="admin-nav-link" class="btn-sm" style="display:none">ADMIN</a>
+        <div class="header-sep"></div>
+        <button id="lang-btn"     class="lang-btn">EN</button>
+        <button id="theme-toggle" class="btn-icon-clean">◐</button>
+        <button id="logout-btn"   class="btn-logout" data-i18n="logout">Αποσύνδεση</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- JOB PICKER -->
+  <section id="view-job" class="view">
+    <div class="login-bg"><div class="login-grid-overlay"></div></div>
+    <div style="position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center">
+      <div class="job-head">
+        <p class="job-eyebrow" data-i18n="job_eyebrow">// ΒΗΜΑ 01 — ΔΗΛΩΣΕ ΡΟΛΟ</p>
+        <h1 class="job-headline"><span data-i18n="job_h1_a">ΔΙΑΛΕΞΕ</span> <span data-i18n="job_h1_b">ΔΟΥΛΕΙΑ.</span></h1>
+        <p class="job-lede" data-i18n="job_lede">Επίλεξε τον ρόλο σου. Θα δεις τα υποχρεωτικά modules για αυτόν τον ρόλο.</p>
+      </div>
+      <div class="job-grid" id="job-grid"></div>
+      <div class="job-foot">
+        <span class="job-foot-q" data-i18n="job_have_account">ΕΧΕΙΣ ΗΔΗ ΛΟΓΑΡΙΑΣΜΟ;</span>
+        <button class="link-btn" id="job-to-login" data-i18n="job_login_link">→ ΣΥΝΔΕΣΗ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="view-login" class="view hidden">
+    <div class="login-bg"><div class="login-grid-overlay"></div></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="big-warning">⚠</span>
+        <h1>Safe<span class="accent">Step</span></h1>
+        <p class="login-tagline" data-i18n="tagline">Πλατφόρμα Εκπαίδευσης Βιομηχανικής Ασφαλείας</p>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login"    data-i18n="login_tab">ΕΙΣΟΔΟΣ</button>
+        <button class="auth-tab"        id="tab-register" data-i18n="register_tab">ΕΓΓΡΑΦΗ</button>
+      </div>
+      <!-- LOGIN -->
+      <div class="auth-panel" id="panel-login">
+        <div class="field-group"><label data-i18n="email_label">Email</label><input type="email" id="login-email" autocomplete="email" placeholder="email"/></div>
+        <div class="field-group"><label data-i18n="password_label">Κωδικός</label><input type="password" id="login-password" autocomplete="current-password" placeholder="Κωδικός"/></div>
+        <div id="login-error" class="error-msg hidden"></div>
+        <button id="login-btn" class="btn-primary btn-full"><span data-i18n="login_btn">ΕΙΣΟΔΟΣ</span><span class="btn-arrow">→</span></button>
+        <p class="auth-switch-hint"><span data-i18n="no_account">Δεν έχετε λογαριασμό;</span> <button class="link-btn" id="goto-register" data-i18n="register_here">Εγγραφείτε εδώ</button></p>
+        <p class="auth-switch-hint" style="margin-top:.5rem"><button class="link-btn" id="back-to-jobs" data-i18n="back_to_jobs">← Αλλαγή Ρόλου</button></p>
+      </div>
+      <!-- REGISTER -->
+      <div class="auth-panel hidden" id="panel-register">
+        <div id="role-locked-banner" class="role-banner hidden">
+          <span id="role-locked-icon" class="role-banner-icon">⚙</span>
+          <div><div class="role-banner-lbl" data-i18n="reg_role_locked">// ΕΠΙΛΕΓΜΕΝΟΣ ΡΟΛΟΣ</div><div id="role-locked-name" class="role-banner-name">—</div></div>
+        </div>
+        <div class="field-group"><label><span data-i18n="fullname_label">Ονοματεπώνυμο</span> <span class="field-req">*</span></label><input type="text" id="reg-name" autocomplete="name" placeholder="Ονοματεπώνυμο"/></div>
+
+        <div class="field-group"><label><span data-i18n="email_label">Email</span> <span class="field-req">*</span></label><input type="email" id="reg-email" autocomplete="email" placeholder="email"/></div>
+        <div class="field-group"><label><span data-i18n="password_label">Κωδικός</span> <span class="field-req">*</span></label><input type="password" id="reg-password" autocomplete="new-password" placeholder="min 8 χαρακτήρες"/></div>
+
+        <div id="register-error"   class="error-msg  hidden"></div>
+        <div id="register-success" class="success-msg hidden"></div>
+        <button id="register-btn" class="btn-primary btn-full"><span data-i18n="register_btn">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</span><span class="btn-arrow">→</span></button>
+        <p class="auth-switch-hint"><span data-i18n="have_account">Έχετε ήδη λογαριασμό;</span> <button class="link-btn" id="goto-login" data-i18n="login_here">Συνδεθείτε εδώ</button></p>
+      </div>
+      <div class="login-footer"><span>🔒 <span data-i18n="secure">Ασφαλής Σύνδεση</span></span><span>ISO 45001:2018</span></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="view-dashboard" class="view hidden">
+    <div class="dashboard-hero">
+      <div class="hero-content">
+        <p class="hero-greeting" data-i18n="welcome">Καλώς ήρθατε,</p>
+        <h2 id="dash-username" class="hero-name">—</h2>
+        <p class="hero-sub" data-i18n="dash_sub">Ολοκληρώστε τα υποχρεωτικά modules ασφαλείας.</p>
+      </div>
+      <div class="hero-badge">
+        <div class="badge-ring">
+          <svg viewBox="0 0 120 120" class="progress-ring">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="badge-center">
+            <span id="dash-percent" class="badge-percent">0%</span>
+            <span class="badge-label" data-i18n="progress">Πρόοδος</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-label">
+        <span data-i18n="total_progress">Συνολική Πρόοδος</span>
+        <span id="progress-text">0 / 6 Modules</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="modules-section">
+      <div class="section-label" data-i18n="mandatory_section">// ΥΠΟΧΡΕΩΤΙΚΑ ΓΙΑ ΤΟΝ ΡΟΛΟ ΣΟΥ</div>
+      <div class="modules-grid" id="mandatory-grid"></div>
+    </div>
+    <div class="modules-section" id="optional-section">
+      <div class="section-label" data-i18n="optional_section">// ΠΡΟΑΙΡΕΤΙΚΑ MODULES</div>
+      <div class="modules-grid" id="optional-grid"></div>
+    </div>
+  </section>
+
+  <!-- MODULE CONTENT -->
+  <section id="view-module" class="view hidden">
+    <div class="module-page-header">
+      <button id="back-to-dash" class="btn-back">← <span data-i18n="back">Επιστροφή</span></button>
+      <div><p class="module-page-label" id="mod-breadcrumb">Module 01</p><h2 class="module-page-title" data-i18n="study_material">Εκπαιδευτικό Υλικό</h2></div>
+    </div>
+    <div class="content-blocks" id="module-content-area"></div>
+    <div class="section-cta">
+      <p data-i18n="cta_sim">Διαβάσατε το υλικό; Συνεχίστε στην <strong>Προσομοίωση</strong>.</p>
+      <button id="go-to-sim-btn" class="btn-primary btn-lg" data-i18n="continue_sim">ΣΥΝΕΧΕΙΑ ΣΤΗΝ ΠΡΟΣΟΜΟΙΩΣΗ →</button>
+    </div>
+  </section>
+
+  <!-- SIMULATION -->
+  <section id="view-simulation" class="view hidden">
+    <div class="module-page-header">
+      <button id="back-to-module" class="btn-back">← <span data-i18n="study_material">Εκπαιδευτικό Υλικό</span></button>
+      <div><p class="module-page-label" id="sim-breadcrumb">Module 01</p><h2 class="module-page-title" data-i18n="simulation">Διαδραστική Προσομοίωση</h2></div>
+    </div>
+    <div class="sim-intro-card"><h3 id="sim-intro-title"></h3><p id="sim-intro-desc"></p></div>
+    <div id="sim-container"></div>
+    <div id="sim-feedback" class="sim-feedback hidden"></div>
+    <div id="sim-complete" class="sim-complete hidden">
+      <div class="sim-complete-inner">
+        <div class="sim-complete-icon">✅</div>
+        <h3 data-i18n="sim_done">Άριστα! Ολοκληρώθηκε!</h3>
+        <p data-i18n="sim_done_sub">Είστε έτοιμοι για το Quiz!</p>
+        <button id="go-to-quiz-btn" class="btn-primary btn-lg" data-i18n="start_quiz">ΕΝΑΡΞΗ QUIZ →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="view hidden">
+    <div class="module-page-header">
+      <button id="back-to-sim" class="btn-back">← <span data-i18n="simulation">Προσομοίωση</span></button>
+      <div><p class="module-page-label" id="quiz-breadcrumb">Module 01</p><h2 class="module-page-title" data-i18n="quiz_title">Αξιολόγηση Γνώσεων</h2></div>
+      <div class="quiz-progress-info"><span id="quiz-q-counter">1/6</span></div>
+    </div>
+    <div class="quiz-progress-bar-wrap"><div class="quiz-progress-bar" id="quiz-progress-bar"></div></div>
+    <div class="quiz-card" id="quiz-card">
+      <p class="quiz-question-num" id="quiz-q-num">Ερώτηση 1</p>
+      <h3 class="quiz-question-text" id="quiz-question"></h3>
+      <div class="quiz-options" id="quiz-options"></div>
+    </div>
+    <div id="popup-overlay" class="popup-overlay hidden"></div>
+    <div id="quiz-popup" class="quiz-popup hidden">
+      <div class="popup-icon">❌</div>
+      <h4 data-i18n="wrong_answer">Λάθος Απάντηση!</h4>
+      <p id="popup-explanation"></p>
+      <button id="popup-next-btn" class="btn-primary" data-i18n="next_question">ΕΠΟΜΕΝΗ ΕΡΩΤΗΣΗ →</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="view hidden">
+    <div class="results-page">
+      <div id="results-fail" class="hidden">
+        <div class="result-icon">😔</div>
+        <h2 class="result-title" data-i18n="failed">Δεν Πέρασατε</h2>
+        <p class="result-sub" data-i18n="failed_sub">Χρειάζεστε ≥80%.</p>
+        <p class="result-score-label"><span data-i18n="your_score">Βαθμολογία:</span> <strong id="fail-score">0%</strong></p>
+        <div class="result-actions">
+          <button id="retry-btn"      class="btn-primary btn-lg" data-i18n="retry">🔄 ΕΠΑΝΑΛΗΨΗ</button>
+          <button id="retry-back-btn" class="btn-outline btn-lg" data-i18n="back_dash">← DASHBOARD</button>
+        </div>
+      </div>
+      <div id="results-pass" class="hidden">
+        <div class="result-icon">🏆</div>
+        <h2 class="result-title" data-i18n="congrats">Συγχαρητήρια!</h2>
+        <p class="result-sub" data-i18n="pass_sub">Ολοκληρώσατε επιτυχώς.</p>
+        <p class="result-score-label"><span data-i18n="your_score">Βαθμολογία:</span> <strong id="pass-score">0%</strong></p>
+        <div class="certificate" id="certificate">
+          <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+          <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+          <div class="cert-header">
+            <span class="cert-logo-icon">⚠</span>
+            <div><div class="cert-org">SafeStep Industrial Safety</div><div class="cert-subtitle" data-i18n="cert_title">Πιστοποιητικό Εκπαίδευσης</div></div>
+          </div>
+          <div class="cert-body">
+            <p class="cert-certifies" data-i18n="cert_certifies">Το παρόν βεβαιώνει ότι ο/η</p>
+            <h2 class="cert-name" id="cert-name">—</h2>
+            <p class="cert-completed" data-i18n="cert_completed">ολοκλήρωσε επιτυχώς</p>
+            <h3 class="cert-module-name" id="cert-module-name">—</h3>
+            <p class="cert-standard" id="cert-standard">—</p>
+          </div>
+          <div class="cert-footer">
+            <div class="cert-score-box"><span class="cert-score-num" id="cert-score">—</span><span class="cert-score-lbl" data-i18n="score">Βαθμολογία</span></div>
+            <div class="cert-divider"></div>
+            <div class="cert-date-box"><span class="cert-date-val" id="cert-date">—</span><span class="cert-date-lbl" data-i18n="date_issued">Ημερομηνία</span></div>
+            <div class="cert-divider"></div>
+            <div class="cert-id-box"><span class="cert-id-val" id="cert-emp-id">—</span><span class="cert-id-lbl" data-i18n="emp_id">ID Εργαζομένου</span></div>
+          </div>
+          <div class="cert-seal">✦ ISO 45001:2018 · Ισχύει έως: <span id="cert-expiry">—</span> ✦</div>
+        </div>
+        <div class="cert-actions">
+          <button id="pdf-btn"       class="btn-primary btn-lg">📄 ΑΠΟΘΗΚΕΥΣΗ PDF</button>
+          <button id="back-dash-btn" class="btn-outline btn-lg" data-i18n="back_dash">← DASHBOARD</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="view-leaderboard" class="view hidden">
+    <div class="module-page-header">
+      <button id="lb-back-btn" class="btn-back">← <span data-i18n="back">Επιστροφή</span></button>
+      <div><p class="module-page-label">SafeStep</p><h2 class="module-page-title">🏆 Leaderboard</h2></div>
+    </div>
+    <div id="lb-content" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden">
+      <table class="lb-table">
+        <thead><tr>
+          <th>#</th>
+          <th data-i18n="fullname_label">Ονοματεπώνυμο</th>
+          <th data-i18n="dept_label">Τμήμα</th>
+          <th>Modules</th>
+          <th data-i18n="score">Βαθμός</th>
+        </tr></thead>
+        <tbody id="lb-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="view-profile" class="view hidden">
+    <div class="module-page-header">
+      <button id="profile-back-btn" class="btn-back">← <span data-i18n="back">Επιστροφή</span></button>
+      <div><p class="module-page-label">SafeStep</p><h2 class="module-page-title">👤 <span data-i18n="my_profile">Το Προφίλ Μου</span></h2></div>
+    </div>
+
+    <!-- Change password -->
+    <div class="profile-card">
+      <div class="profile-card-title" data-i18n="change_password">ΑΛΛΑΓΗ ΚΩΔΙΚΟΥ</div>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div class="field-group"><label data-i18n="current_pass">Τρέχων Κωδικός</label><input type="password" id="pass-current" placeholder="Τρέχων κωδικός"/></div>
+        <div class="field-group"><label data-i18n="new_pass">Νέος Κωδικός</label><input type="password" id="pass-new" placeholder="Τουλάχιστον 8 χαρακτήρες"/></div>
+        <div id="pass-msg" class="success-msg hidden"></div>
+        <div id="pass-err" class="error-msg hidden"></div>
+        <button id="pass-save-btn" class="btn-primary" data-i18n="update_password">ΕΝΗΜΕΡΩΣΗ ΚΩΔΙΚΟΥ →</button>
+      </div>
+    </div>
+    <!-- My certificates -->
+    <div class="profile-card">
+      <div class="profile-card-title" data-i18n="my_certs">ΤΑ ΠΙΣΤΟΠΟΙΗΤΙΚΑ ΜΟΥ</div>
+      <div id="certs-list" class="certs-list">
+        <p style="color:var(--faint);font-size:.9rem" data-i18n="no_certs">Δεν έχετε ακόμα πιστοποιητικά.</p>
+      </div>
+      <div id="cert-viewer" class="hidden" style="margin-top:1.5rem">
+        <div class="certificate" id="profile-certificate">
+          <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+          <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+          <div class="cert-header">
+            <span class="cert-logo-icon">⚠</span>
+            <div><div class="cert-org">SafeStep Industrial Safety</div><div class="cert-subtitle">Πιστοποιητικό Εκπαίδευσης</div></div>
+          </div>
+          <div class="cert-body">
+            <p class="cert-certifies">Το παρόν βεβαιώνει ότι ο/η</p>
+            <h2 class="cert-name" id="pcert-name">—</h2>
+            <p class="cert-completed">ολοκλήρωσε επιτυχώς</p>
+            <h3 class="cert-module-name" id="pcert-module">—</h3>
+            <p class="cert-standard" id="pcert-std">—</p>
+          </div>
+          <div class="cert-footer">
+            <div class="cert-score-box"><span class="cert-score-num" id="pcert-score">—</span><span class="cert-score-lbl">Βαθμολογία</span></div>
+            <div class="cert-divider"></div>
+            <div class="cert-date-box"><span class="cert-date-val" id="pcert-date">—</span><span class="cert-date-lbl">Ημερομηνία</span></div>
+            <div class="cert-divider"></div>
+            <div class="cert-id-box"><span class="cert-id-val" id="pcert-empid">—</span><span class="cert-id-lbl">ID Εργαζομένου</span></div>
+          </div>
+          <div class="cert-seal">✦ ISO 45001:2018 · Ισχύει έως: <span id="pcert-expiry">—</span> ✦</div>
+        </div>
+        <div style="display:flex;gap:1rem;justify-content:center;margin-top:1rem">
+          <button id="pcert-pdf-btn" class="btn-primary">📄 ΑΠΟΘΗΚΕΥΣΗ PDF</button>
+          <button onclick="document.getElementById('cert-viewer').classList.add('hidden')" class="btn-outline">✕ Κλείσιμο</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

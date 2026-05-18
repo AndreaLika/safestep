@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SafeStep — Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap');
+    :root{
+      --bg:#111;--bg2:#1a1a1a;--bg3:#222;--border:#2a2a2a;--border2:#333;
+      --text:#fff;--dim:rgba(255,255,255,0.6);--faint:rgba(255,255,255,0.25);
+      --yellow:#FFD700;--yellow-glow:rgba(255,215,0,0.15);
+      --green:#00c853;--red:#ff3b3b;--orange:#ff9800;--blue:#4fc3f7;
+      --font-d:'Bebas Neue',sans-serif;--font-c:'Barlow Condensed',sans-serif;--font:'Barlow',sans-serif;
+      --r:5px;--rl:10px;--t:0.2s ease;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+    a{color:var(--yellow);text-decoration:none}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-thumb{background:var(--yellow);border-radius:3px}
+    ::-webkit-scrollbar-track{background:var(--bg2)}
+
+    /* ── HEADER ── */
+    .admin-header{background:var(--bg2);border-bottom:2px solid var(--yellow);position:sticky;top:0;z-index:100}
+    .admin-header-inner{max-width:1400px;margin:0 auto;padding:0 1.5rem;height:58px;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-family:var(--font-d);font-size:1.7rem;letter-spacing:1px;display:flex;align-items:center;gap:.5rem}
+    .logo-icon{color:var(--yellow)} .logo-accent{color:var(--yellow)} .logo-badge{font-family:var(--font-c);font-size:.75rem;letter-spacing:3px;color:var(--dim);margin-left:.5rem;margin-top:.3rem}
+    .header-actions{display:flex;align-items:center;gap:.75rem}
+    .btn-sm{background:none;border:1.5px solid var(--border2);color:var(--dim);padding:5px 14px;border-radius:var(--r);font-family:var(--font-c);font-size:.78rem;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:var(--t);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+    .btn-sm:hover{border-color:var(--yellow);color:var(--yellow)}
+    .btn-primary{background:var(--yellow);color:#111;border:none;padding:6px 16px;border-radius:var(--r);font-family:var(--font-c);font-size:.8rem;font-weight:700;letter-spacing:1px;cursor:pointer;transition:var(--t)}
+    .btn-primary:hover{background:#e6c200}
+
+    /* ── LAYOUT ── */
+    .admin-wrap{max-width:1400px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+    /* ── PAGE TITLE ── */
+    .page-title{font-family:var(--font-d);font-size:2.2rem;letter-spacing:2px;margin-bottom:.25rem}
+    .page-sub{font-size:.85rem;color:var(--dim);margin-bottom:2.5rem}
+
+    /* ── KPI CARDS ── */
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
+    .kpi{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:1.5rem;text-align:center;transition:var(--t)}
+    .kpi:hover{border-color:var(--yellow);box-shadow:0 0 20px var(--yellow-glow)}
+    .kpi.accent{border-color:var(--yellow);box-shadow:0 0 20px var(--yellow-glow)}
+    .kpi-icon{font-size:1.8rem;margin-bottom:.5rem}
+    .kpi-num{font-family:var(--font-d);font-size:2.8rem;color:var(--yellow);line-height:1;margin-bottom:.25rem}
+    .kpi-label{font-family:var(--font-c);font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+
+    /* ── CHARTS ROW ── */
+    .charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;margin-bottom:2rem}
+    .chart-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:1.5rem}
+    .chart-title{font-family:var(--font-c);font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:1.25rem}
+    .chart-wrap{position:relative;height:220px;display:flex;align-items:center;justify-content:center}
+
+    /* ── MODULE PROGRESS BARS ── */
+    .module-bars{display:flex;flex-direction:column;gap:.75rem;height:220px;justify-content:space-around}
+    .mod-bar-row{display:flex;flex-direction:column;gap:.3rem}
+    .mod-bar-label{display:flex;justify-content:space-between;font-family:var(--font-c);font-size:.72rem;color:var(--dim)}
+    .mod-bar-label span:last-child{color:var(--yellow);font-weight:700}
+    .mod-bar-track{height:8px;background:var(--border2);border-radius:4px;overflow:hidden}
+    .mod-bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+
+    /* ── ROLE STATS TABLE ── */
+    .role-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
+    .role-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:1.25rem;display:flex;align-items:center;gap:1rem;transition:var(--t)}
+    .role-card:hover{border-color:var(--border2);background:var(--bg3)}
+    .role-icon{font-size:2rem;flex-shrink:0}
+    .role-name{font-family:var(--font-c);font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.2rem}
+    .role-dept{font-size:.78rem;color:var(--dim);margin-bottom:.5rem}
+    .role-stats{display:flex;gap:1rem}
+    .role-stat{display:flex;flex-direction:column}
+    .role-stat-num{font-family:var(--font-d);font-size:1.3rem;color:var(--yellow);line-height:1}
+    .role-stat-lbl{font-size:.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--faint)}
+
+    /* ── SECTION ── */
+    .section{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);margin-bottom:2rem;overflow:hidden}
+    .section-head{padding:1rem 1.5rem;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+    .section-title{font-family:var(--font-c);font-size:.85rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--yellow)}
+    .section-actions{display:flex;gap:.5rem;align-items:center}
+
+    /* ── SEARCH ── */
+    .search-input{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--font);font-size:.875rem;padding:.4rem .85rem;outline:none;width:220px;transition:var(--t)}
+    .search-input:focus{border-color:var(--yellow)}
+    .search-input::placeholder{color:var(--faint)}
+
+    /* ── TABLE ── */
+    .admin-table{width:100%;border-collapse:collapse}
+    .admin-table th{font-family:var(--font-c);font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:.75rem 1.25rem;text-align:left;border-bottom:1px solid var(--border2);white-space:nowrap}
+    .admin-table td{padding:.85rem 1.25rem;font-size:.875rem;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+    .admin-table tr:last-child td{border-bottom:none}
+    .admin-table tr:hover td{background:rgba(255,255,255,.02)}
+    .emp-name{font-weight:600;color:var(--text)}
+    .emp-id{font-family:var(--font-c);font-size:.75rem;color:var(--dim)}
+
+    /* ── BADGES ── */
+    .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:2px;font-family:var(--font-c);font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+    .badge-green{background:rgba(0,200,83,.12);color:var(--green);border:1px solid rgba(0,200,83,.3)}
+    .badge-yellow{background:rgba(255,215,0,.1);color:var(--yellow);border:1px solid rgba(255,215,0,.25)}
+    .badge-red{background:rgba(255,59,59,.1);color:#ff7070;border:1px solid rgba(255,59,59,.25)}
+    .badge-gray{background:var(--border2);color:var(--dim)}
+
+    /* ── PROGRESS MINI ── */
+    .prog-mini{display:flex;align-items:center;gap:.5rem}
+    .prog-mini-track{flex:1;height:5px;background:var(--border2);border-radius:3px;overflow:hidden;min-width:80px}
+    .prog-mini-fill{height:100%;background:var(--yellow);border-radius:3px}
+    .prog-mini-txt{font-family:var(--font-c);font-size:.78rem;color:var(--yellow);white-space:nowrap}
+
+    /* ── ACTION BUTTONS ── */
+    .btn-act{background:none;border:1px solid var(--border2);color:var(--dim);padding:4px 10px;border-radius:var(--r);font-size:.72rem;cursor:pointer;transition:var(--t)}
+    .btn-act:hover{border-color:var(--yellow);color:var(--yellow)}
+    .btn-act.danger:hover{border-color:var(--red);color:var(--red)}
+
+    /* ── MODAL ── */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+    .overlay.hidden{display:none}
+    .modal{background:var(--bg2);border:1.5px solid var(--border2);border-top:3px solid var(--yellow);border-radius:var(--rl);padding:2rem;max-width:680px;width:100%;max-height:85vh;overflow-y:auto}
+    .modal-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem}
+    .modal-title{font-family:var(--font-d);font-size:1.8rem;letter-spacing:1px}
+    .modal-close{background:none;border:none;color:var(--dim);font-size:1.4rem;cursor:pointer;padding:.25rem}
+    .modal-close:hover{color:var(--yellow)}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.5rem}
+    .detail-item{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);padding:.85rem 1rem}
+    .detail-label{font-family:var(--font-c);font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+    .detail-value{font-size:.9rem;font-weight:600}
+    .mod-prog-list{display:flex;flex-direction:column;gap:.6rem}
+    .mod-prog-item{display:flex;align-items:center;gap:.75rem;font-size:.875rem}
+    .mod-prog-icon{font-size:1.2rem;flex-shrink:0;width:28px;text-align:center}
+    .mod-prog-name{flex:1;color:var(--text)}
+    .mod-prog-score{font-family:var(--font-d);font-size:1.1rem;color:var(--yellow);min-width:45px;text-align:right}
+
+    /* ── LOADING ── */
+    .loading{text-align:center;padding:3rem;color:var(--faint);font-family:var(--font-c);letter-spacing:1px}
+    .spinner{display:inline-block;width:32px;height:32px;border:3px solid var(--border2);border-top-color:var(--yellow);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:1rem}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── DENIED ── */
+    #denied-screen{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:1rem;text-align:center}
+    .denied-icon{font-size:3rem;margin-bottom:.5rem}
+    .denied-title{font-family:var(--font-d);font-size:2rem;color:var(--red);letter-spacing:2px}
+
+    @media(max-width:900px){.charts-row{grid-template-columns:1fr}.role-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:540px){.kpi-grid{grid-template-columns:1fr 1fr}.role-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<!-- ACCESS DENIED -->
+<div id="denied-screen" style="display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:1rem;text-align:center">
+  <div style="font-size:3rem">🔒</div>
+  <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#ff3b3b;letter-spacing:2px">Δεν Επιτρέπεται η Πρόσβαση</h2>
+  <p style="color:rgba(255,255,255,0.6)">Αυτή η σελίδα είναι διαθέσιμη μόνο σε διαχειριστές.</p>
+  <a href="/" style="display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;background:#FFD700;color:#111;padding:.75rem 1.5rem;border-radius:5px;font-family:'Barlow Condensed',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:1px;text-decoration:none">← ΕΠΙΣΤΡΟΦΗ ΣΤΗΝ ΕΦΑΡΜΟΓΗ</a>
+</div>
+
+<!-- MAIN ADMIN -->
+<div id="admin-main" style="display:none">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚠</span>Safe<span class="logo-accent">Step</span>
+        <span class="logo-badge">ADMIN</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-sm" onclick="exportCSV()">📊 Εξαγωγή CSV</button>
+        <a href="/" class="btn-sm">← Εφαρμογή</a>
+        <button class="btn-sm" id="logout-btn">Αποσύνδεση</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-wrap">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub" id="last-updated">Φόρτωση στατιστικών...</p>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi accent"><div class="kpi-icon">👥</div><div class="kpi-num" id="kpi-total">—</div><div class="kpi-label">Εργαζόμενοι</div></div>
+      <div class="kpi"><div class="kpi-icon">✅</div><div class="kpi-num" id="kpi-completions">—</div><div class="kpi-label">Ολοκληρώσεις</div></div>
+      <div class="kpi"><div class="kpi-icon">📈</div><div class="kpi-num" id="kpi-avg">—</div><div class="kpi-label">Μέσος Βαθμός</div></div>
+      <div class="kpi"><div class="kpi-icon">🏆</div><div class="kpi-num" id="kpi-pass-rate">—</div><div class="kpi-label">Pass Rate</div></div>
+      <div class="kpi"><div class="kpi-icon">🔥</div><div class="kpi-num" id="kpi-top-module">—</div><div class="kpi-label">Δημοφιλέστερο Module</div></div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <!-- Module completions bar chart -->
+      <div class="chart-card">
+        <div class="chart-title">📋 Ολοκληρώσεις ανά Module</div>
+        <div class="chart-wrap"><canvas id="chart-modules"></canvas></div>
+      </div>
+      <!-- Avg scores -->
+      <div class="chart-card">
+        <div class="chart-title">⭐ Μέσος Βαθμός ανά Module</div>
+        <div class="module-bars" id="score-bars"></div>
+      </div>
+      <!-- Dept donut -->
+      <div class="chart-card">
+        <div class="chart-title">🏢 Εργαζόμενοι ανά Τμήμα</div>
+        <div class="chart-wrap"><canvas id="chart-dept"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ROLE STATS -->
+    <div class="section" style="margin-bottom:2rem">
+      <div class="section-head">
+        <span class="section-title">📊 Στατιστικά ανά Ρόλο</span>
+      </div>
+      <div style="padding:1.25rem">
+        <div class="role-grid" id="role-stats-grid">
+          <div class="loading"><div class="spinner"></div><div>Φόρτωση...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPLOYEE TABLE -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-title">👥 Εργαζόμενοι</span>
+        <div class="section-actions">
+          <input class="search-input" id="search-input" type="text" placeholder="Αναζήτηση..."/>
+          <button class="btn-primary" onclick="exportCSV()">📊 CSV</button>
+        </div>
+      </div>
+      <div id="employees-wrap">
+        <div class="loading"><div class="spinner"></div><div>Φόρτωση...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<div class="overlay hidden" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h2 class="modal-title" id="modal-title">—</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ── CONFIG ── */
+const MODULES = [
+  {code:'MOD01',icon:'🔥',name:'Πυρασφάλεια',color:'#ff6b35'},
+  {code:'MOD02',icon:'🦺',name:'ΜΑΠ',color:'#4fc3f7'},
+  {code:'MOD03',icon:'⚡',name:'Ηλεκτρολογικοί',color:'#ffeb3b'},
+  {code:'MOD04',icon:'🪜',name:'Εργασία σε Ύψος',color:'#a78bfa'},
+  {code:'MOD05',icon:'🩺',name:'Πρώτες Βοήθειες',color:'#f87171'},
+  {code:'MOD06',icon:'☣️',name:'Χημικές Ουσίες',color:'#34d399'},
+];
+const JOBS = [
+  {id:'machine',icon:'⚙️',el:'Χειριστής Μηχανημάτων',required:[1,2,3]},
+  {id:'maintenance',icon:'🔧',el:'Τεχνικός Συντήρησης',required:[2,3,4]},
+  {id:'warehouse',icon:'📦',el:'Αποθηκάριος',required:[1,2,5]},
+  {id:'electrician',icon:'⚡',el:'Ηλεκτρολόγος',required:[2,3,4]},
+  {id:'chemical',icon:'🧪',el:'Χημικός/Εργαστηριακός',required:[2,5,6]},
+  {id:'foreman',icon:'👷',el:'Εργοδηγός',required:[1,2,4,5]},
+  {id:'safety',icon:'🛡️',el:'Υπεύθυνος Ασφαλείας',required:[1,2,3,4,5,6]},
+  {id:'admin',icon:'💼',el:'Διοίκηση',required:[1,5]},
+];
+
+let allEmployees = [];
+Chart.defaults.color = 'rgba(255,255,255,0.5)';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+/* ── API ── */
+async function api(path){
+  const r = await fetch(path,{credentials:'include'});
+  if(!r.ok) throw new Error('Σφάλμα');
+  return r.json();
+}
+
+/* ── INIT ── */
+async function init(){
+  try{
+    const me = await api('/api/auth/me');
+    if(me.role !== 'admin'){ showDenied(); return; }
+    document.getElementById('admin-main').style.display='block';
+    document.getElementById('logout-btn').addEventListener('click', logout);
+    await Promise.all([loadCharts(), loadEmployees()]);
+    loadStats();
+    document.getElementById('last-updated').textContent =
+      'Τελευταία ενημέρωση: ' + new Date().toLocaleTimeString('el-GR');
+  } catch(e){ showDenied(); }
+}
+
+function showDenied(){
+  document.getElementById('denied-screen').style.display='flex';
+}
+
+async function logout(){
+  await fetch('/api/auth/logout',{method:'POST',credentials:'include'});
+  window.location.href='/';
+}
+
+/* ── STATS KPIs ── */
+async function loadStats(){
+  // Load from charts endpoint which has all the data we need
+  const data = await api('/api/admin/charts');
+  const s = data.overview || {};
+  
+  // Total employees
+  const totalEmps = data.departments.reduce((sum,d)=>sum+d.count, 0);
+  document.getElementById('kpi-total').textContent = totalEmps;
+  
+  // Total module completions
+  const totalCompletions = data.modules.reduce((sum,m)=>sum+(m.completed||0), 0);
+  document.getElementById('kpi-completions').textContent = totalCompletions;
+  
+  // Overall avg score (only from completed modules)
+  const modsWithScore = data.modules.filter(m=>m.avg_score>0);
+  const avgScore = modsWithScore.length > 0
+    ? Math.round(modsWithScore.reduce((sum,m)=>sum+Number(m.avg_score),0)/modsWithScore.length)
+    : 0;
+  document.getElementById('kpi-avg').textContent = avgScore + '%';
+  
+  // Pass rate (employees who completed at least 1 module)
+  const passRate = totalEmps > 0
+    ? Math.round((s.completed_any||0) / totalEmps * 100) : 0;
+  document.getElementById('kpi-pass-rate').textContent = passRate + '%';
+  
+  // Top module
+  const topMod = data.modules.sort((a,b)=>(b.completed||0)-(a.completed||0))[0];
+  if(topMod && topMod.completed > 0){
+    const mod = MODULES.find(m=>m.code===topMod.code);
+    document.getElementById('kpi-top-module').textContent = mod ? mod.icon+' '+mod.name : topMod.code;
+  } else {
+    document.getElementById('kpi-top-module').textContent = '—';
+  }
+}
+
+/* ── CHARTS ── */
+async function loadCharts(){
+  const data = await api('/api/admin/charts');
+
+  // Chart 1: Module completions (horizontal bar)
+  const mCtx = document.getElementById('chart-modules').getContext('2d');
+  new Chart(mCtx,{
+    type:'bar',
+    data:{
+      labels: data.modules.map(m=>{ const mod=MODULES.find(x=>x.code===m.code); return mod?mod.icon+' '+mod.name:m.code; }),
+      datasets:[{
+        label:'Ολοκληρώσεις',
+        data: data.modules.map(m=>m.completed),
+        backgroundColor: MODULES.map(m=>m.color+'bb'),
+        borderColor: MODULES.map(m=>m.color),
+        borderWidth:1,borderRadius:4,
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{stepSize:1}},
+              y:{grid:{display:false},ticks:{font:{size:11}}}}
+    }
+  });
+
+  // Chart 2: Avg score bars (custom HTML)
+  const scoreBars = document.getElementById('score-bars');
+  scoreBars.innerHTML = data.modules.map((m,i)=>{
+    const mod = MODULES[i]||MODULES.find(x=>x.code===m.code);
+    const score = m.avg_score||0;
+    return `<div class="mod-bar-row">
+      <div class="mod-bar-label">
+        <span>${mod?mod.icon+' '+mod.name:m.code}</span>
+        <span>${score}%</span>
+      </div>
+      <div class="mod-bar-track">
+        <div class="mod-bar-fill" style="width:${score}%;background:${mod?mod.color:'#FFD700'}"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Chart 3: Dept donut
+  const dCtx = document.getElementById('chart-dept').getContext('2d');
+  const deptColors = ['#FFD700','#4fc3f7','#a78bfa','#f87171','#34d399','#ffeb3b','#ff6b35','#c084fc'];
+  new Chart(dCtx,{
+    type:'doughnut',
+    data:{
+      labels: data.departments.map(d=>d.dept),
+      datasets:[{
+        data: data.departments.map(d=>d.count),
+        backgroundColor: data.departments.map((_,i)=>deptColors[i%deptColors.length]+'cc'),
+        borderColor: data.departments.map((_,i)=>deptColors[i%deptColors.length]),
+        borderWidth:2,hoverOffset:8,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:12,boxWidth:12}}}
+    }
+  });
+
+  // Role stats cards
+  renderRoleStats(data);
+}
+
+function renderRoleStats(data){
+  const grid = document.getElementById('role-stats-grid');
+  // Count employees per dept from data
+  const deptMap = {};
+  data.departments.forEach(d=>{ deptMap[d.dept]=d.count; });
+  // Calc completions from modules
+  const totalEmps = data.departments.reduce((s,d)=>s+d.count,0);
+
+  grid.innerHTML = JOBS.map(job=>{
+    // Find employees in this dept (approximate)
+    const depts = [...new Set([job.id==='machine'||job.id==='chemical'||job.id==='foreman'?'Παραγωγή':
+                               job.id==='maintenance'||job.id==='electrician'?'Συντήρηση':
+                               job.id==='warehouse'?'Αποθήκη':
+                               job.id==='safety'?'Ασφάλεια':
+                               job.id==='admin'?'Διοίκηση':'Άλλο'])];
+    const empCount = depts.reduce((s,d)=>s+(deptMap[d]||0),0);
+    const reqMods = job.required.map(i=>MODULES[i-1]);
+    return `<div class="role-card">
+      <span class="role-icon">${job.icon}</span>
+      <div style="flex:1">
+        <div class="role-name">${job.el}</div>
+        <div class="role-dept">${reqMods.map(m=>m?m.icon:'').join(' ')} ${job.required.length} modules</div>
+        <div class="role-stats">
+          <div class="role-stat"><span class="role-stat-num">${empCount}</span><span class="role-stat-lbl">Εργαζόμενοι</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── EMPLOYEES TABLE ── */
+async function loadEmployees(){
+  const emps = await api('/api/admin/employees');
+  allEmployees = emps;
+  renderTable(emps);
+  document.getElementById('search-input').addEventListener('input', e=>{
+    const q = e.target.value.toLowerCase();
+    renderTable(emps.filter(emp=>
+      emp.full_name.toLowerCase().includes(q) ||
+      (emp.employee_id||'').toLowerCase().includes(q) ||
+      (emp.email||'').toLowerCase().includes(q) ||
+      (emp.department||'').toLowerCase().includes(q)
+    ));
+  });
+}
+
+function renderTable(emps){
+  const wrap = document.getElementById('employees-wrap');
+  if(!emps.length){
+    wrap.innerHTML='<div class="loading">Δεν βρέθηκαν εργαζόμενοι.</div>';
+    return;
+  }
+  wrap.innerHTML=`<div style="overflow-x:auto"><table class="admin-table">
+    <thead><tr>
+      <th>Εργαζόμενος</th><th>Τμήμα</th><th>Email</th>
+      <th>Πρόοδος</th><th>Μέσος Βαθμός</th><th>Εγγραφή</th><th></th>
+    </tr></thead>
+    <tbody>${emps.map(e=>{
+      const progress = e.progress||[];
+      const done = progress.filter(p=>p.completed).length;
+      const total = progress.length||6;
+      const avg = done>0 ? Math.round(progress.filter(p=>p.completed).reduce((s,p)=>s+(p.best_score||0),0)/done) : 0;
+      const pct = Math.round(done/total*100);
+      const regDate = e.created_at ? new Date(e.created_at).toLocaleDateString('el-GR') : '—';
+      return `<tr>
+        <td>
+          <div class="emp-name">${e.full_name}</div>
+          <div class="emp-id">${e.employee_id||'—'}</div>
+        </td>
+        <td><span class="badge badge-gray">${e.department||'—'}</span></td>
+        <td style="color:var(--dim);font-size:.82rem">${e.email}</td>
+        <td>
+          <div class="prog-mini">
+            <div class="prog-mini-track"><div class="prog-mini-fill" style="width:${pct}%"></div></div>
+            <span class="prog-mini-txt">${done}/${total}</span>
+          </div>
+        </td>
+        <td><span style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:${avg>=80?'#00c853':avg>=60?'#FFD700':'#ff7070'}">'—'</span></td>
+        <td style="color:var(--dim);font-size:.82rem">${regDate}</td>
+        <td>
+          <button class="btn-act" onclick="viewEmployee(${e.id})">Λεπτομέρειες</button>
+          <button class="btn-act danger" onclick="deleteEmployee(${e.id},'${e.full_name.replace(/'/g,"\\'")}')">Διαγραφή</button>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+/* ── EMPLOYEE DETAIL MODAL ── */
+async function viewEmployee(id){
+  // Open modal with loading state
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-title').textContent = '...';
+  document.getElementById('modal-body').innerHTML = '<div class="loading"><div class="spinner"></div><div>Φόρτωση...</div></div>';
+  
+  try {
+    const data = await api('/api/admin/employees/' + id);
+    const emp  = data.user || {};
+    const prog = data.progress || [];
+
+    document.getElementById('modal-title').textContent = emp.full_name || '—';
+
+    // Calculate stats
+    const completed = prog.filter(p => p.completed == true || p.completed === 't');
+    const done = completed.length;
+    const avg  = done > 0
+      ? Math.round(completed.reduce((s,p) => s + Number(p.best_score||0), 0) / done)
+      : 0;
+    const regDate = emp.created_at ? new Date(emp.created_at).toLocaleDateString('el-GR') : '—';
+
+    // Module rows
+    const modRows = MODULES.map(mod => {
+      const p = prog.find(x => x.code === mod.code);
+      const isOk = p && (p.completed == true || p.completed === 't');
+      const score = isOk && Number(p.best_score) > 0 ? Number(p.best_score) + '%' : '—';
+      return `<div class="mod-prog-item">
+        <span class="mod-prog-icon">${mod.icon}</span>
+        <span class="mod-prog-name">${mod.name}</span>
+        <span class="${isOk ? 'badge badge-green' : 'badge badge-gray'}">${isOk ? '✓ ΟΛΟΚΛΗΡΩΜΕΝΟ' : '—'}</span>
+        <span class="mod-prog-score">${isOk ? score : ''}</span>
+      </div>`;
+    }).join('');
+
+    document.getElementById('modal-body').innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">ID Εργαζομένου</div><div class="detail-value">${emp.employee_id||'—'}</div></div>
+        <div class="detail-item"><div class="detail-label">Τμήμα</div><div class="detail-value">${emp.department||'—'}</div></div>
+        <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value" style="font-size:.82rem">${emp.email||'—'}</div></div>
+        <div class="detail-item"><div class="detail-label">Μέσος Βαθμός</div><div class="detail-value" style="color:var(--yellow)">${avg > 0 ? avg + '%' : '—'}</div></div>
+        <div class="detail-item"><div class="detail-label">Ολοκλήρωσε</div><div class="detail-value">${done} / 6 modules</div></div>
+        <div class="detail-item"><div class="detail-label">Εγγραφή</div><div class="detail-value">${regDate}</div></div>
+      </div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:1rem">ΠΡΟΟΔΟΣ MODULES</div>
+      <div class="mod-prog-list">${modRows}</div>`;
+
+  } catch(err) {
+    document.getElementById('modal-body').innerHTML = `<div style="color:var(--red);padding:1rem">Σφάλμα φόρτωσης: ${err.message}</div>`;
+  }
+}
+
+function closeModal(){ document.getElementById('modal-overlay').classList.add('hidden'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+document.getElementById('modal-overlay').addEventListener('click', e=>{ if(e.target===document.getElementById('modal-overlay')) closeModal(); });
+
+/* ── DELETE ── */
+async function deleteEmployee(id, name){
+  if(!confirm('Διαγραφή εργαζομένου "'+name+'"; Η ενέργεια δεν αναιρείται.')) return;
+  await fetch('/api/admin/employees/'+id,{method:'DELETE',credentials:'include'});
+  await loadEmployees();
+}
+
+/* ── CSV EXPORT ── */
+async function exportCSV(){
+  window.open('/api/admin/export','_blank');
+}
+
+/* ── START ── */
+init();
+</script>
+</body>
+</html>
